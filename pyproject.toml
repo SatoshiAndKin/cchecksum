@@ -19,5 +19,5 @@ exclude = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "-s -v"
+addopts = "-x -s -v"
 testpaths = ["tests"]

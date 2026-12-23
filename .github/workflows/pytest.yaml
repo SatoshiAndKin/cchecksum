@@ -24,7 +24,7 @@ jobs:
   test:
     runs-on: ${{ matrix.runner || matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os:
           - ubuntu-latest
@@ -81,7 +81,7 @@ jobs:
     name: Wheel architecture tests (${{ matrix.label }})
     runs-on: ${{ matrix.runner || 'ubuntu-latest' }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - label: manylinux-x64
