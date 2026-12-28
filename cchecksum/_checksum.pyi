@@ -1,5 +1,6 @@
-from eth_typing import AnyAddress, ChecksumAddress, HexAddress
 from typing import Iterable, List, Tuple, Union
+
+from eth_typing import AnyAddress, ChecksumAddress, HexAddress
 
 def to_checksum_address(value: Union[AnyAddress, str, bytes]) -> ChecksumAddress:
     """
@@ -70,7 +71,6 @@ def to_normalized_address_no_0x(value: Union[AnyAddress, str, bytes]) -> bytes:
     """
 
 def cchecksum(norm_address_no_0x: bytes, address_hash_hex_no_0x: bytes) -> ChecksumAddress: ...
-
 def _cache_enabled() -> bool:
     """Whether to_checksum_address is remembering the hashes of recently seen addresses."""
 
