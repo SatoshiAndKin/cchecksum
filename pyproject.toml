@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools", "wheel", "Cython==3.3.0"]
+requires = ["setuptools", "wheel", "Cython==3.3.2"]
 
 [tool.black]
 line-length = 100
@@ -19,5 +19,5 @@ exclude = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "-s -v"
+addopts = "-x -s -v"
 testpaths = ["tests"]

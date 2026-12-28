@@ -1,7 +1,6 @@
 #include "_keccak.h"
 
 #include <stdint.h>
-#include <string.h>
 
 const unsigned char CKSUM_HEX_LOWER_MAP[256] = {
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -22,25 +21,6 @@ const unsigned char CKSUM_HEX_LOWER_MAP[256] = {
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
 };
 
-const unsigned char CKSUM_HEX_UPPER_MAP[256] = {
-    0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,
-    0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F,
-    0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F,
-    0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F,
-    0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F,
-    0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A, 0x5B, 0x5C, 0x5D, 0x5E, 0x5F,
-    0x60, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F,
-    0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7A, 0x7B, 0x7C, 0x7D, 0x7E, 0x7F,
-    0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8A, 0x8B, 0x8C, 0x8D, 0x8E, 0x8F,
-    0x90, 0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9A, 0x9B, 0x9C, 0x9D, 0x9E, 0x9F,
-    0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF,
-    0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF,
-    0xC0, 0xC1, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xC9, 0xCA, 0xCB, 0xCC, 0xCD, 0xCE, 0xCF,
-    0xD0, 0xD1, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9, 0xDA, 0xDB, 0xDC, 0xDD, 0xDE, 0xDF,
-    0xE0, 0xE1, 0xE2, 0xE3, 0xE4, 0xE5, 0xE6, 0xE7, 0xE8, 0xE9, 0xEA, 0xEB, 0xEC, 0xED, 0xEE, 0xEF,
-    0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0xFA, 0xFB, 0xFC, 0xFD, 0xFE, 0xFF,
-};
-
 #define KECCAKF_ROUNDS 24
 
 static const uint64_t keccakf_rndc[KECCAKF_ROUNDS] = {
@@ -56,16 +36,6 @@ static const uint64_t keccakf_rndc[KECCAKF_ROUNDS] = {
     0x000000000000800aULL, 0x800000008000000aULL,
     0x8000000080008081ULL, 0x8000000000008080ULL,
     0x0000000080000001ULL, 0x8000000080008008ULL
-};
-
-static const int keccakf_rotc[KECCAKF_ROUNDS] = {
-    1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 2, 14,
-    27, 41, 56, 8, 25, 43, 62, 18, 39, 61, 20, 44
-};
-
-static const int keccakf_piln[KECCAKF_ROUNDS] = {
-    10, 7, 11, 17, 18, 3, 5, 16, 8, 21, 24, 4,
-    15, 23, 19, 13, 12, 2, 20, 14, 22, 9, 6, 1
 };
 
 static inline uint64_t rotl64(uint64_t x, int s) {
@@ -90,65 +60,116 @@ static inline void store64(unsigned char* x, uint64_t u) {
     x[7] = (unsigned char)((u >> 56) & 0xFF);
 }
 
-static void keccakf(uint64_t st[25]) {
-    int i;
-    int j;
+/*
+ * Keccak-256 of exactly 40 bytes. Writes the 32-byte digest to `out`.
+ *
+ * The 25 words of Keccak state are held in local variables (s0..s24, word index = x + 5*y)
+ * and one round of Keccak-f[1600] is written out in full below, then run 24 times. Every
+ * word index and rotation amount is fixed in the source, so there are no lookup tables or
+ * inner loops, and the compiler is free to keep the state in registers where it can.
+ *
+ * The input always fits one 136-byte block: the 40 message bytes fill words 0-4, the Keccak
+ * padding byte 0x01 comes right after the message (lowest byte of word 5), the closing
+ * padding bit 0x80 is the last byte of the block (highest byte of word 16), and every other
+ * word starts at zero.
+ *
+ * Bytes are read and written one at a time through load64/store64, so the result does not
+ * depend on the byte order of the machine.
+ */
+void keccak_256_40(const unsigned char* data, unsigned char* out) {
+    uint64_t s0, s1, s2, s3, s4, s5, s6, s7, s8,
+             s9, s10, s11, s12, s13, s14, s15, s16, s17,
+             s18, s19, s20, s21, s22, s23, s24;
+    uint64_t b0, b1, b2, b3, b4, b5, b6, b7, b8,
+             b9, b10, b11, b12, b13, b14, b15, b16, b17,
+             b18, b19, b20, b21, b22, b23, b24;
+    uint64_t c0, c1, c2, c3, c4;
+    uint64_t d0, d1, d2, d3, d4;
     int round;
-    uint64_t t;
-    uint64_t bc[5];
+
+    s0 = load64(data);
+    s1 = load64(data + 8);
+    s2 = load64(data + 16);
+    s3 = load64(data + 24);
+    s4 = load64(data + 32);
+    s5 = 0x01;
+    s16 = 0x8000000000000000ULL;
+    s6 = s7 = s8 = s9 = s10 = s11 = s12 = s13 = s14 = 0;
+    s15 = s17 = s18 = s19 = s20 = s21 = s22 = s23 = s24 = 0;
 
     for (round = 0; round < KECCAKF_ROUNDS; round++) {
-        for (i = 0; i < 5; i++) {
-            bc[i] = st[i] ^ st[i + 5] ^ st[i + 10] ^ st[i + 15] ^ st[i + 20];
-        }
+        /* theta, step 1: the parity of each column of five words */
+        c0 = s0 ^ s5 ^ s10 ^ s15 ^ s20;
+        c1 = s1 ^ s6 ^ s11 ^ s16 ^ s21;
+        c2 = s2 ^ s7 ^ s12 ^ s17 ^ s22;
+        c3 = s3 ^ s8 ^ s13 ^ s18 ^ s23;
+        c4 = s4 ^ s9 ^ s14 ^ s19 ^ s24;
 
-        for (i = 0; i < 5; i++) {
-            t = bc[(i + 4) % 5] ^ rotl64(bc[(i + 1) % 5], 1);
-            for (j = 0; j < 25; j += 5) {
-                st[j + i] ^= t;
-            }
-        }
+        /* theta, step 2: what each column receives from its two neighbours */
+        d0 = c4 ^ rotl64(c1, 1);
+        d1 = c0 ^ rotl64(c2, 1);
+        d2 = c1 ^ rotl64(c3, 1);
+        d3 = c2 ^ rotl64(c4, 1);
+        d4 = c3 ^ rotl64(c0, 1);
 
-        t = st[1];
-        for (i = 0; i < KECCAKF_ROUNDS; i++) {
-            j = keccakf_piln[i];
-            bc[0] = st[j];
-            st[j] = rotl64(t, keccakf_rotc[i]);
-            t = bc[0];
-        }
+        /* theta, step 3, with rho and pi: mix that value in, rotate each word by its fixed
+           amount and move it to its new position */
+        b0 = s0 ^ d0;
+        b1 = rotl64(s6 ^ d1, 44);
+        b2 = rotl64(s12 ^ d2, 43);
+        b3 = rotl64(s18 ^ d3, 21);
+        b4 = rotl64(s24 ^ d4, 14);
+        b5 = rotl64(s3 ^ d3, 28);
+        b6 = rotl64(s9 ^ d4, 20);
+        b7 = rotl64(s10 ^ d0, 3);
+        b8 = rotl64(s16 ^ d1, 45);
+        b9 = rotl64(s22 ^ d2, 61);
+        b10 = rotl64(s1 ^ d1, 1);
+        b11 = rotl64(s7 ^ d2, 6);
+        b12 = rotl64(s13 ^ d3, 25);
+        b13 = rotl64(s19 ^ d4, 8);
+        b14 = rotl64(s20 ^ d0, 18);
+        b15 = rotl64(s4 ^ d4, 27);
+        b16 = rotl64(s5 ^ d0, 36);
+        b17 = rotl64(s11 ^ d1, 10);
+        b18 = rotl64(s17 ^ d2, 15);
+        b19 = rotl64(s23 ^ d3, 56);
+        b20 = rotl64(s2 ^ d2, 62);
+        b21 = rotl64(s8 ^ d3, 55);
+        b22 = rotl64(s14 ^ d4, 39);
+        b23 = rotl64(s15 ^ d0, 41);
+        b24 = rotl64(s21 ^ d1, 2);
 
-        for (j = 0; j < 25; j += 5) {
-            for (i = 0; i < 5; i++) {
-                bc[i] = st[j + i];
-            }
-            for (i = 0; i < 5; i++) {
-                st[j + i] ^= (~bc[(i + 1) % 5]) & bc[(i + 2) % 5];
-            }
-        }
-
-        st[0] ^= keccakf_rndc[round];
+        /* chi: combine each word with the next two in its row; iota: add the round constant */
+        s0 = b0 ^ (~b1 & b2) ^ keccakf_rndc[round];
+        s1 = b1 ^ (~b2 & b3);
+        s2 = b2 ^ (~b3 & b4);
+        s3 = b3 ^ (~b4 & b0);
+        s4 = b4 ^ (~b0 & b1);
+        s5 = b5 ^ (~b6 & b7);
+        s6 = b6 ^ (~b7 & b8);
+        s7 = b7 ^ (~b8 & b9);
+        s8 = b8 ^ (~b9 & b5);
+        s9 = b9 ^ (~b5 & b6);
+        s10 = b10 ^ (~b11 & b12);
+        s11 = b11 ^ (~b12 & b13);
+        s12 = b12 ^ (~b13 & b14);
+        s13 = b13 ^ (~b14 & b10);
+        s14 = b14 ^ (~b10 & b11);
+        s15 = b15 ^ (~b16 & b17);
+        s16 = b16 ^ (~b17 & b18);
+        s17 = b17 ^ (~b18 & b19);
+        s18 = b18 ^ (~b19 & b15);
+        s19 = b19 ^ (~b15 & b16);
+        s20 = b20 ^ (~b21 & b22);
+        s21 = b21 ^ (~b22 & b23);
+        s22 = b22 ^ (~b23 & b24);
+        s23 = b23 ^ (~b24 & b20);
+        s24 = b24 ^ (~b20 & b21);
     }
-}
 
-void keccak_256_40(const unsigned char* data, unsigned char* out) {
-    uint64_t st[25];
-    unsigned char temp[136];
-    size_t i;
-    const size_t rate = 136;
-
-    memset(st, 0, sizeof(st));
-
-    memset(temp, 0, rate);
-    memcpy(temp, data, 40);
-    temp[40] = 0x01;  /* Keccak padding */
-    temp[rate - 1] |= 0x80;
-
-    for (i = 0; i < rate / 8; i++) {
-        st[i] ^= load64(temp + (i * 8));
-    }
-    keccakf(st);
-
-    for (i = 0; i < 4; i++) {
-        store64(out + (i * 8), st[i]);
-    }
+    store64(out, s0);
+    store64(out + 8, s1);
+    store64(out + 16, s2);
+    store64(out + 24, s3);
 }

@@ -1,10 +1,9 @@
 import sys
 from pathlib import Path
-
 from setuptools import Extension, find_packages, setup
 from setuptools.command.build_ext import build_ext
 
-classifiers = [
+classifiers=[
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
@@ -19,7 +18,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
 ]
 
-with open("requirements.txt") as f:
+with open("requirements.txt", "r") as f:
     requirements = list(map(str.strip, f.read().split("\n")))[:-1]
 
 this_directory = Path(__file__).parent
@@ -70,7 +69,6 @@ class BuildExt(build_ext):
             ext.extra_compile_args = extra
         super().build_extensions()
 
-
 if is_metadata_only_command(sys.argv):
     ext_modules = []
     cmdclass = {}
@@ -90,6 +88,9 @@ else:
             "nonecheck": False,
             "boundscheck": False,
             "wraparound": False,
+            # Declares that the module is safe without the GIL, so importing it on a
+            # free-threaded build does not switch the GIL back on for the whole process.
+            "freethreading_compatible": True,
         },
     )
     cmdclass = {"build_ext": BuildExt}
@@ -98,8 +99,8 @@ else:
 setup(
     name="cchecksum",
     packages=find_packages(),
-    version="0.4.6+ownedbuffer1",
-    description="An ~18x faster drop-in replacement for eth_utils.to_checksum_address. Raises the exact same Exceptions. Implemented in C.",
+    version="0.6.0",
+    description="A ~40-60x faster drop-in replacement for eth_utils.to_checksum_address. Raises the exact same Exceptions. Implemented in C.",
     long_description=long_description,
     long_description_content_type="text/markdown",
     author="BobTheBuidler",
