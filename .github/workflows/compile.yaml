@@ -45,9 +45,11 @@ jobs:
 
             "
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt Cython==3.3.0 setuptools
+        run: python -m pip install -r requirements.txt Cython==3.3.2 setuptools
       - name: Build Cython extensions
-        run: make cython
+        run: |
+          make cython
+          sed -i 's/[[:blank:]]*$//' cchecksum/_checksum.c
       - name: Verify generated C is current
         run: git diff --exit-code -- cchecksum/_checksum.c
     needs:
